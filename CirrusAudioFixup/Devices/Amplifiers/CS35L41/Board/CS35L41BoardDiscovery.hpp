@@ -201,6 +201,18 @@ namespace cirrus::devices::amplifiers::cs35l41 {
             delete result;
             return nullptr;
         }
+        bool anySwitched = false, anyVspkControl = false;
+        for (size_t i = 0; i < context.count; ++i) {
+            if (result->devices[i].power.switched()) {
+                anySwitched = true;
+                anyVspkControl = anyVspkControl || result->devices[i].gpio1Function == 1;
+            }
+        }
+        if (anySwitched && !anyVspkControl) {
+            reason = "CS35L41_ELECTRICAL_PROPERTIES_UNSUPPORTED";
+            delete result;
+            return nullptr;
+        }
         reason = "CS35L41_ACPI_PROPERTIES_RESOLVED";
         return result;
     }

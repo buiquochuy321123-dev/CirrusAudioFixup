@@ -26,6 +26,9 @@ namespace cirrus::devices::amplifiers::cs35l41 {
             return false;
         }
         const bool mapGPIO = !native.hasNativeProperties();
+        if (!mapGPIO && !facts->internalBoost && facts->count == 2) {
+            return true;
+        }
         if (!facts->internalBoost || facts->count != 2) {
             owner->setProperty("Cirrus_Board_Metadata_Reason", "CS35L41_BOARD_TOPOLOGY_UNIMPLEMENTED");
             return false;
