@@ -306,7 +306,13 @@ namespace cirrus::devices::amplifiers::cs35l41 {
             if (amp.playbackActive && amp.cleanupAttempts < 3) {
                 stopRuntimePlayback(amp);
             }
-            if (!amp.playbackActive && hasAudio && amp.initialized && amp.pllRecoveryPending && amp.pllRecoveryAttempts < 3 &&
+            if (!amp.playbackActive && !hasAudio && mHdaState.observed && !hdaStreamActive && amp.pllRecoveryPending &&
+                amp.diagnostic.latestFailure == DIAG_PLL_UNLOCKED) {
+                amp.pllRecoveryAttempts = 0;
+                amp.pllRetryCooldown = 0;
+            }
+            if (!amp.playbackActive && hasAudio && amp.initialized && amp.pllRecoveryPending &&
+                amp.pllRecoveryAttempts < kMaxPllRecoveryAttempts &&
                 amp.diagnostic.latestFailure == DIAG_PLL_UNLOCKED && checkProtectionStatus(amp)) {
                 // The selected speaker route authorizes preparation. Idle PLL
                 // status is not a readiness gate: this hardware can report
@@ -476,7 +482,7 @@ namespace cirrus::devices::amplifiers::cs35l41 {
                 recordDiagnosticFailure(amp, failure, transition.failureRegister, transition.expected, transition.actual,
                                         mLastTransferReturn);
                 uint32_t retryPllStatus = 0;
-                bool clockWait = failure == DIAG_POWER_UP_TIMEOUT && amp.pllRecoveryAttempts < 3 &&
+                bool clockWait = failure == DIAG_POWER_UP_TIMEOUT && amp.pllRecoveryAttempts < kMaxPllRecoveryAttempts &&
                                  readRegister(amp, registers::kRegIrq1RawStatus3, &retryPllStatus, TRACE_PLAYBACK) &&
                                  !(retryPllStatus & 2) && checkProtectionStatus(amp);
                 amp.playbackFaulted = true;
