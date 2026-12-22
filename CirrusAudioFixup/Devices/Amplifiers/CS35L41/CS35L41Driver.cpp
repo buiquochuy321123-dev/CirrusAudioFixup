@@ -365,7 +365,7 @@ namespace cirrus::devices::amplifiers::cs35l41 {
 
     bool CS35L41Driver::playbackNeedsPreparation() const {
         return mAmplifier.initialized && !mAmplifier.playbackActive &&
-               (!mAmplifier.playbackFaulted || (mAmplifier.pllRecoveryPending && mAmplifier.pllRecoveryAttempts < 3));
+               (!mAmplifier.playbackFaulted || (mAmplifier.pllRecoveryPending && mAmplifier.pllRecoveryAttempts < kMaxPllRecoveryAttempts));
     }
 
     bool CS35L41Driver::playbackPrepared() const {
@@ -373,7 +373,7 @@ namespace cirrus::devices::amplifiers::cs35l41 {
     }
 
     bool CS35L41Driver::playbackFaulted() const {
-        return mAmplifier.playbackFaulted && (!mAmplifier.pllRecoveryPending || mAmplifier.pllRecoveryAttempts >= 3);
+        return mAmplifier.playbackFaulted && (!mAmplifier.pllRecoveryPending || mAmplifier.pllRecoveryAttempts >= kMaxPllRecoveryAttempts);
     }
 
     bool CS35L41Driver::validatePlayback(const core::PlaybackContext& context) {
