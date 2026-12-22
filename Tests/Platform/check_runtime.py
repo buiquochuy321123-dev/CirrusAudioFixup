@@ -1280,8 +1280,9 @@ int main() {
     assert(latchedIo.mAmplifiers[0].playbackFaulted && latchedIo.ops==afterFault && latchedIo.unmute==1);
     CirrusAudioFixup boundedPll;
     boundedPll.runBackgroundMonitor(); boundedPll.pll=false; boundedPll.runBackgroundMonitor();
-    for(unsigned i=0;i<30;++i) boundedPll.runBackgroundMonitor();
-    assert(boundedPll.mAmplifiers[0].playbackFaulted && boundedPll.mAmplifiers[0].pllRecoveryAttempts==3);
+    for(unsigned i=0;i<300;++i) boundedPll.runBackgroundMonitor();
+    assert(boundedPll.mAmplifiers[0].playbackFaulted &&
+           boundedPll.mAmplifiers[0].pllRecoveryAttempts==cirrus::devices::amplifiers::cs35l41::kMaxPllRecoveryAttempts);
     CirrusAudioFixup halted; halted.mDebugPhaseHalted=true; halted.runBackgroundMonitor();
     assert(halted.ops==0 && halted.unmute==0);
     puts("PASS configuration, external boost invariants, protection and active-state loss checks");
