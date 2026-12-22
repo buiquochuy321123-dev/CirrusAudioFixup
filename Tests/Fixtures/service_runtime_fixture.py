@@ -47,9 +47,9 @@ FIXTURE_SHIM = r"""
         bool managesPlaybackTransitions() const override{return true;}
         IOReturn runtimeTick(const cirrus::core::PlaybackContext& c) override{owner.monitorCS35L41(mAmplifier,c);return 0;}
         bool validatePlayback(const cirrus::core::PlaybackContext& c) override{return owner.validateCS35L41Playback(mAmplifier,c);}
-        bool playbackNeedsPreparation() const override{return mAmplifier.initialized && !mAmplifier.playbackActive && (!mAmplifier.playbackFaulted || (mAmplifier.pllRecoveryPending && mAmplifier.pllRecoveryAttempts<3));}
+        bool playbackNeedsPreparation() const override{return mAmplifier.initialized && !mAmplifier.playbackActive && (!mAmplifier.playbackFaulted || (mAmplifier.pllRecoveryPending && mAmplifier.pllRecoveryAttempts<cirrus::devices::amplifiers::cs35l41::kMaxPllRecoveryAttempts));}
         bool playbackPrepared() const override{return mAmplifier.initialized && !mAmplifier.playbackFaulted && mAmplifier.playbackTransition.phase==cirrus::devices::amplifiers::cs35l41::PlaybackPhase::Prepared;}
-        bool playbackFaulted() const override{return mAmplifier.playbackFaulted && (!mAmplifier.pllRecoveryPending || mAmplifier.pllRecoveryAttempts>=3);}
+        bool playbackFaulted() const override{return mAmplifier.playbackFaulted && (!mAmplifier.pllRecoveryPending || mAmplifier.pllRecoveryAttempts>=cirrus::devices::amplifiers::cs35l41::kMaxPllRecoveryAttempts);}
         bool playbackStartCancelled() const override{return mAmplifier.playbackStartCancelled;}
         bool playbackPending() const override{return mAmplifier.playbackTransition.pending() || mAmplifier.shutdownTransition.pending();}
         IOReturn cancelPlayback() override{if(!mAmplifier.shutdownTransition.pending() && mAmplifier.cleanupAttempts<3 && (mAmplifier.playbackActive || mAmplifier.playbackTransition.pending()))owner.stopRuntimePlayback(mAmplifier);return 0;}
