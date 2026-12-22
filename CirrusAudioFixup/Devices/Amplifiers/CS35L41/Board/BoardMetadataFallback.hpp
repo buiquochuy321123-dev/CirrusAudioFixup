@@ -26,7 +26,10 @@ namespace cirrus::devices::amplifiers::cs35l41 {
             return false;
         }
         const bool mapGPIO = !native.hasNativeProperties();
-        if (!mapGPIO && !facts->internalBoost && facts->count == 2) {
+        if (!facts->internalBoost && facts->count == 2 &&
+            (native.hasNativeProperties() ||
+             (native.validationReturn() == kIOReturnSuccess &&
+              native.reason() && !strcmp(native.reason(), "DSD_INTERPRETER_UNAVAILABLE")))) {
             return true;
         }
         if (!facts->internalBoost || facts->count != 2) {
