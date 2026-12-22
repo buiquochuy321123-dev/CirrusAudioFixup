@@ -363,12 +363,12 @@ namespace cirrus::devices::amplifiers::cs35l41 {
                     return fail(state, DIAG_PLAYBACK_INVARIANT);
                 }
                 state.phase = PlaybackPhase::Prepared;
-                state.deadlineMs = sampleTime(now, clock) + 100;
+                state.deadlineMs = sampleTime(now, clock) + 400;
                 return PlaybackProgress::Prepared;
             }
             case PlaybackPhase::Prepared:
-                if (now >= state.deadlineMs) {
-                    return fail(state, diagnostics::DIAG_PLAYBACK_INVARIANT);
+                if (sampleTime(now, clock) >= state.deadlineMs) {
+                    return fail(state, DIAG_PLL_UNLOCKED, 0x10098, 2, 0);
                 }
                 return PlaybackProgress::Prepared;
             case PlaybackPhase::Failed:
