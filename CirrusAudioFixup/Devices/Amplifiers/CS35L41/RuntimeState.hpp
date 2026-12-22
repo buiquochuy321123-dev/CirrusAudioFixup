@@ -8,6 +8,8 @@
 
 namespace cirrus::devices::amplifiers::cs35l41 {
 
+    inline constexpr uint32_t kMaxPllRecoveryAttempts = 40;
+
     struct RuntimeState {
         cirrus::core::BringUpDisposition bringUpDisposition{cirrus::core::BringUpDisposition::Continue};
         cirrus::devices::amplifiers::cs35l41::PlaybackTransition playbackTransition{};
