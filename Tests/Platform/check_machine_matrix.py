@@ -438,6 +438,58 @@ int main(){
    assert(!strcmp(why, "CS35L41_SPEAKER_TUNING_UNAVAILABLE"));
    printf("PASS %s: stock empty-_DSD I2C fallback, internal boost (1000nH/4500mA/24uF), GPIO reset(0)/speaker(1)\n", b.name);
   }
+  // ASUS Zenbook 14 UX3405CA (1043:1A63): SPI dual-amp CS35L41 Rev B2, native _DSD, shared external VSPK switch (gpio1={1,0}), speaker-id GPIO resource 2.
+  {
+   const auto* facts = l41::boardProperties(0x1043, 0x1a63);
+   assert(facts && facts->count == 2 && !facts->internalBoost);
+   assert(facts->channels[0] == 0 && facts->channels[1] == 1);
+   assert(facts->resetResource == 1 && facts->speakerResource == 2 && facts->csResource == 0);
+   core::BusEndpoint endpoints[] = {
+    {core::BusTransportType::SPI, "\\_SB.PC00.SPI1", 0, false, 0, 4000000, 0},
+    {core::BusTransportType::SPI, "\\_SB.PC00.SPI1", 0, false, 1, 4000000, 0},
+   };
+   Properties native;
+   native.values = {
+    {"cirrus,dev-index", {0, 1}},
+    {"cirrus,speaker-position", {0, 1}},
+    {"cirrus,boost-type", {1, 1}},
+    {"cirrus,gpio1-func", {1, 0}},
+    {"cirrus,gpio2-func", {2, 2}},
+   };
+   struct SpiSpkGPIO final : platform::BoardDiscoveryContext::GPIOAccess {
+    uint32_t spk = 0; uint32_t lastResource = UINT32_MAX;
+    bool read(const char*, size_t, uint32_t& value) override { value = spk; return true; }
+    bool readResource(uint32_t resource, uint32_t, bool, uint32_t& value) override { lastResource = resource; value = spk; return true; }
+   } gpio;
+   const platform::BoardIdentity identity{0x1043, 0x1a63, "CSC3551"};
+   const char* why = nullptr;
+   for (uint32_t spk : {0U, 1U}) {
+    gpio.spk = spk; gpio.lastResource = UINT32_MAX;
+    std::unique_ptr<platform::DiscoveredBoard> found(
+     l41::resolveBoardConfiguration({identity, endpoints, 2, native, &gpio}, available, why));
+    assert(found && found->configuration.permits(identity) && found->configuration.count == 2);
+    assert(gpio.lastResource == 2);
+    for (size_t i = 0; i < 2; ++i) {
+     const auto& binding = found->configuration.amplifiers[i];
+     assert(binding.channelIndex == i && binding.speakerId == spk && binding.endpoint.spiChipSelect == i);
+     l41::DeviceConfiguration cfg;
+     assert(l41::decodeDeviceConfiguration(binding.driverConfiguration, binding.driverConfigurationSize, binding.driverConfigurationKind, cfg));
+     assert(cfg.power.switched() && cfg.gpio1Function == (i == 0 ? 1U : 0U) && cfg.gpio2Function == 2);
+    }
+    const auto* res = l41::selectFirmwareResource(cs35l41Firmware, cs35l41FirmwareCount, 0x1043, 0x1a63, spk);
+    assert(res && !res->genericSpeaker && res->spkid == spk);
+    checkFirmware(*res);
+    recordL41(*res);
+   }
+   gpio.spk = 2;
+   assert(!l41::resolveBoardConfiguration({identity, endpoints, 2, native, &gpio}, available, why));
+   assert(!strcmp(why, "CS35L41_SPEAKER_TUNING_UNAVAILABLE"));
+   gpio.spk = 0;
+   native.values["cirrus,gpio1-func"] = {0, 0};
+   assert(!l41::resolveBoardConfiguration({identity, endpoints, 2, native, &gpio}, available, why));
+   assert(!strcmp(why, "CS35L41_ELECTRICAL_PROPERTIES_UNSUPPORTED"));
+   printf("PASS ASUS Zenbook 14 UX3405CA (1043:1A63): SPI dual-amp, shared external VSPK switch (gpio1={1,0}), speaker-id GPIO(2), spkid 0/1\n");
+  }
   // Metadata-only / unverified boards without embedded firmware and 4-amp boards must fail closed.
   core::BusEndpoint i2c2[] = {{core::BusTransportType::I2C, "\\_SB.I2C0.SPKR", 0x40}, {core::BusTransportType::I2C, "\\_SB.I2C0.SPKR", 0x41}};
   Properties emptyProps;
