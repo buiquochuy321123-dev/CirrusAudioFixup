@@ -8,7 +8,7 @@ namespace cirrus::devices::amplifiers::cs35l41 {
         uint8_t gpio1Function{0}, gpio2Function{2};
         bool valid() const {
             return power.valid() &&
-                   (power.switched()   ? gpio1Function == 1
+                   (power.switched()   ? (gpio1Function == 0 || gpio1Function == 1)
                     : power.internal() ? gpio1Function == 0
                                        : (gpio1Function == 0 || gpio1Function == 1)) &&
                    (gpio2Function == 0 || gpio2Function == 2);
