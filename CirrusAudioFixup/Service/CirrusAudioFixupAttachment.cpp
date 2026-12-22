@@ -555,11 +555,15 @@ void CirrusAudioFixup::discoverPlatformConfiguration(IOACPIPlatformDevice* acpi,
         struct GPIOAccess final : cirrus::platform::BoardDiscoveryContext::GPIOAccess {
             cirrus::transport::NativeSPIHost& host;
             IOACPIPlatformDevice* device;
-            GPIOAccess(cirrus::transport::NativeSPIHost& h, IOACPIPlatformDevice* d) : host(h), device(d) {}
+            IOService* owner;
+            GPIOAccess(cirrus::transport::NativeSPIHost& h, IOACPIPlatformDevice* d, IOService* o) : host(h), device(d), owner(o) {}
             bool read(const char* property, size_t index, uint32_t& value) override {
                 return host.readGPIO(device, property, index, value) == kIOReturnSuccess;
             }
-        } gpio(mNativeSPI, acpi);
+            bool readResource(uint32_t resource, uint32_t pin, bool low, uint32_t& value) override {
+                return cirrus::transport::readACPIGPIOInput(device, resource, pin, low, owner, value);
+            }
+        } gpio(mNativeSPI, acpi, this);
         const cirrus::platform::BoardDiscoveryContext context{
             {uint16_t(mPlatformSubsystemId >> 16), uint16_t(mPlatformSubsystemId), mPlatformProfile->acpiHid},
             endpoints,
