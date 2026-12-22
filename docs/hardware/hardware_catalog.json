@@ -8,9 +8,9 @@
   },
   "summary": {
     "total": 317,
-    "level_3_production_supported": 14,
+    "level_3_production_supported": 15,
     "level_2_technically_supportable": 48,
-    "level_1_recognized_candidate": 255,
+    "level_1_recognized_candidate": 254,
     "cs35l41": 242,
     "cs35l56": 75,
     "aliases": 2
@@ -3623,17 +3623,18 @@
       "subsystem": "1043:1A63",
       "subsystem_hex": "0x10431A63",
       "oem": "ASUS",
-      "model": "ASUS CS35L41 (1043:1A63)",
+      "model": "ASUS Zenbook 14 UX3405CA",
       "family": "CS35L41",
-      "level": 1,
-      "status": "RECOGNIZED_CANDIDATE",
+      "level": 3,
+      "status": "PRODUCTION_SUPPORTED",
       "amp_count": 2,
-      "bus_hint": "UNKNOWN",
+      "bus_hint": "SPI",
       "upstream_firmware_available": true,
-      "missing_reason": "MISSING_BOARD_METADATA",
+      "missing_reason": "NONE",
       "provenance": [
         "linux-firmware:WHENCE"
-      ]
+      ],
+      "codec": "ALC294"
     },
     {
       "subsystem": "1043:1A83",
